@@ -1,0 +1,16 @@
+# MATLAB temporary / autosave / compiled files
+*.asv
+*.m~
+*.mlapp~
+*.mlx~
+*.slxc
+*.mex*
+*.p
+slprj/
+codegen/
+*.mat
+
+# OS junk (se lavorate su Windows / macOS / Linux)
+.DS_Store
+Thumbs.db
+Desktop.ini
