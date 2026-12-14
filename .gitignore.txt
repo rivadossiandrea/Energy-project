@@ -10,7 +10,28 @@ slprj/
 codegen/
 *.mat
 
-# OS junk (se lavorate su Windows / macOS / Linux)
+# LaTeX auxiliary and output files
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.nav
+*.snm
+*.vrb
+*.bcf
+*.run.xml
+*.xdv
+*.dvi
+*.pdf
+
+# OS junk
 .DS_Store
 Thumbs.db
 Desktop.ini
