@@ -1,7 +1,10 @@
-# Autosave files
+
+# MATLAB temporary / autosave files
 *.asv
 *.m~
 *.autosave
+*.mlapp~
+*.mlx~
 *.slx.r*
 *.mdl.r*
 
@@ -21,20 +24,41 @@
 # Generated helpsearch folders
 helpsearch*/
 
-# Code generation folders
+# Code generation and cache folders
 slprj/
 sccprj/
 codegen/
-
-# Cache files
 *.slxc
+.buildtool/
 
 # Cloud based storage dotfile
 .MATLABDriveTag
 
-# buildtool cache folder
-.buildtool/
-
 # SimBiology backup files
 *.sbproj.backup
 *.sbproj.bak
+
+# LaTeX auxiliary files
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.nav
+*.snm
+*.vrb
+*.bcf
+*.run.xml
+*.xdv
+*.dvi
+
+# OS junk
+.DS_Store
+Thumbs.db
+Desktop.ini

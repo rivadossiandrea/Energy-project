@@ -1,0 +1,327 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry,booktabs,hyperref,setspace,graphicx}
+\geometry{margin=1.8cm}
+\setstretch{0.98}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlength{\abovedisplayskip}{4pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{4pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{2pt plus 1pt}
+\setlength{\belowdisplayshortskip}{2pt plus 1pt}
+\hypersetup{hidelinks}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+\titlespacing*{\subsubsection}{0pt}{4pt}{1pt}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\E}{\mathbb{E}}
+\begin{document}
+
+{\large\textbf{Energy Project}}\\[-2pt]
+{\footnotesize Andrea Rivadossi, Stefano De Amicis, Matteo Capoferri, Riccardo Cataldi, Chiara Rosati}
+\vspace{3pt}\hrule\vspace{4pt}
+
+\small
+\section{Point (i)}
+
+\subsection{Exact solution on a time grid}
+Consider the Lévy-driven Ornstein--Uhlenbeck process $\dd X_t=-bX_t\dd t+\dd L_t$, $b>0$. Applying Itô's formula to $e^{bt}X_t$ and integrating over $[t_j,t_{j+1}]$, with $\Delta t_j=t_{j+1}-t_j$, gives
+\[
+X_{t_{j+1}}=e^{-b\Delta t_j}X_{t_j}+\int_{t_j}^{t_{j+1}}e^{-b(t_{j+1}-s)}\dd L_s.
+\]
+By stationarity of the increments of $L$, the stochastic integral has the same law as $Z_{\Delta t_j}:=\int_0^{\Delta t_j}e^{-b(\Delta t_j-s)}\dd L_s$. Thus the exact grid recursion is
+\begin{equation}\boxed{X_{t_{j+1}}=e^{-b\Delta t_j}X_{t_j}+Z_{\Delta t_j}.}\label{eq:exact_solution}\end{equation}
+Innovations on disjoint intervals are independent and their laws depend only on the interval lengths [\cite{BavieraManzoni}, Eq.~(11)]. \hfill$\square$
+
+\subsection{Innovation log-characteristic function}
+Let $\psi_L(u)$ be the characteristic exponent of $L$, i.e. $\E[e^{iuL_t}]=e^{t\psi_L(u)}$. For a deterministic integrand $g$,
+\[
+\log\E\!\left[e^{iu\int_0^{\Delta t}g(s)\dd L_s}\right]=\int_0^{\Delta t}\psi_L(ug(s))\dd s.
+\]
+Taking $g(s)=e^{-b(\Delta t-s)}$ and changing variables yields the OU--Lévy relation [\cite{BavieraManzoni}, Eq.~(5)]:
+\begin{equation}\boxed{\Psi_Z(u,\Delta t)=\int_0^{\Delta t}\psi_L(ue^{-bs})\dd s.}\label{eq:general_lcf}\end{equation}
+
+\paragraph{OU-NTS.} Here the driver is NTS. For $\alpha\ne0$, its characteristic exponent is
+\[
+\psi_{\rm NTS}(u)=\frac{1-\alpha}{\kappa\alpha}\left[1-\left(1+\frac{\kappa}{1-\alpha}\left(-i\theta u+\frac{\sigma^2u^2}{2}\right)\right)^\alpha\right],
+\]
+where $\alpha<1$, $\kappa,\sigma>0$ and $\theta\in\mathbb R$. Substitution in \eqref{eq:general_lcf}, with $z=e^{-bs}$ and
+\[
+w(u,z):=\frac{\sigma^2u^2z^2}{2}-i\theta uz+\frac{1-\alpha}{\kappa},
+\]
+gives [\cite{BavieraManzoni}, Appendix B, Eq.~(B.3)]
+\begin{equation}\boxed{\Psi_Z^{\rm OU-NTS}(u,\Delta t)=\frac{1-\alpha}{\kappa\alpha}\Delta t-\frac{1}{\alpha b}\left(\frac{1-\alpha}{\kappa}\right)^{1-\alpha}\int_{e^{-b\Delta t}}^1w(u,z)^\alpha\frac{\dd z}{z}.}\label{eq:ou_nts_lcf}\end{equation}
+\hfill$\square$
+
+\paragraph{NTS-OU.} Unlike OU-NTS, NTS-OU is specified through its stationary NTS distribution, with characteristic exponent $\psi_X(u)=\psi_{\rm NTS}(u)$. The Lévy--OU relation [\cite{BavieraManzoni}, Eq.~(8)] is $\Psi_Z(u,\Delta t)=\psi_X(u)-\psi_X(ue^{-b\Delta t})$. Hence,
+\begin{equation}\boxed{\Psi_Z^{\rm NTS-OU}(u,\Delta t)=\frac{1-\alpha}{\kappa\alpha}\left[\left(\frac{\kappa}{1-\alpha}w(u,e^{-b\Delta t})\right)^\alpha-\left(\frac{\kappa}{1-\alpha}w(u,1)\right)^\alpha\right].}\label{eq:nts_ou_lcf}\end{equation}
+\hfill$\square$
+
+\subsection{Characteristic exponent of the NTS-OU driver}
+We determine the background driving Lévy exponent by equating the OU--Lévy and Lévy--OU representations:
+\[
+\int_0^t\psi_L(ue^{-bs})\dd s=\psi_X(u)-\psi_X(ue^{-bt}).
+\]
+Differentiating in $t$ and setting $t=0$ gives $\psi_L(u)=bu\psi_X'(u)$. Define $q(u)=1+\frac{\kappa}{1-\alpha}(-i\theta u+\frac{\sigma^2u^2}{2})$. Since $\psi_X'(u)=(i\theta-\sigma^2u)q(u)^{\alpha-1}$, the driver exponent is
+\begin{equation}\boxed{\psi_L(u)=bu(i\theta-\sigma^2u)\left[1+\frac{\kappa}{1-\alpha}\left(-i\theta u+\frac{\sigma^2u^2}{2}\right)\right]^{\alpha-1}.}\label{eq:nts_ou_driver}\end{equation}
+\hfill$\square$
+
+\subsection{Analyticity strip}
+The strip of the innovation is the strip of the driver for OU--Lévy processes and of the stationary law for Lévy--OU processes (Propositions~1--2). Thus, for both NTS specifications, we use the NTS strip. Setting $u=i\xi$ in $q(u)$, analyticity requires
+\[
+1+\frac{\kappa}{1-\alpha}\left(\theta\xi-\frac{\sigma^2\xi^2}{2}\right)>0.
+\]
+Its roots are $\xi_\pm=(\theta\pm A)/\sigma^2$, where $A=\sqrt{\theta^2+2\sigma^2(1-\alpha)/\kappa}$. By Lemma~D.1,
+\begin{equation}\boxed{(-p^+,p^-)=\left(-\frac{A-\theta}{\sigma^2},\frac{A+\theta}{\sigma^2}\right),\qquad A=\sqrt{\theta^2+\frac{2\sigma^2(1-\alpha)}{\kappa}}.}\label{eq:analyticity_strip}\end{equation}
+For $\theta=0$, $p^+=p^-=\sqrt{2(1-\alpha)/(\kappa\sigma^2)}$. With $\sigma=0.201$ and $\kappa=0.256$:
+\[
+\begin{array}{c|ccc}\toprule
+\alpha&0.8&0.4&-1\\\midrule
+p^+=p^-&6.219&10.771&19.666\\
+p^\pm/2&3.109&5.386&9.833\\\bottomrule
+\end{array}
+\]
+The strip does not depend on $b$ or $\Delta t$. Azzone's exponential-moment convention shifts the positive endpoint by one; here we follow the paper's convention. \hfill$\square$
+
+\subsection{Cumulants}
+The cumulants are used as analytical benchmarks for the simulated process. Equations~(7) and (10) give, respectively,
+\[
+c_k^{\rm OU-NTS}(X_t)=\frac{1-e^{-kbt}}{kb}c_k(L_1),\qquad c_k^{\rm NTS-OU}(X_t)=(1-e^{-kbt})c_k(X),
+\]
+where $X$ has the stationary NTS law. By Lemma~D.2,
+\begin{equation}\boxed{c_k(L_1)=\sum_{n=0}^{\lfloor k/2\rfloor}\frac{k!}{n!(k-2n)!}\theta^{k-2n}\left(\frac{\sigma^2}{2}\right)^n\frac{\Gamma(k-n-\alpha)}{\Gamma(1-\alpha)}\left(\frac{\kappa}{1-\alpha}\right)^{k-n-1}.}\label{eq:nts_cumulants}\end{equation}
+The stationary NTS cumulants in the NTS-OU case are given by the same formula. In particular, $c_1=\theta$ and $c_2=\sigma^2+\kappa\theta^2$. For $\theta=0$, odd cumulants vanish and $c_2=\sigma^2$, $c_4=3\kappa\sigma^4$. At $t=1$:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & $c_2(X_1)\cdot10^3$ & $c_4(X_1)\cdot10^3$ \\
+\midrule
+OU-NTS & $\sigma^2\frac{1-e^{-2b}}{2b}=32.800$ & $3\kappa\sigma^4\frac{1-e^{-4b}}{4b}=0.839$ \\
+NTS-OU & $\sigma^2(1-e^{-2b})=14.183$ & $3\kappa\sigma^4(1-e^{-4b})=0.725$ \\
+Gaussian OU & $\sigma^2\frac{1-e^{-2b}}{2b}=32.800$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Classification by activity and variation}
+A process has finite activity if $\int_{\mathbb R}\nu(\dd x)<\infty$; it has infinite activity and finite variation if $\int\nu(\dd x)=\infty$ but $\int_{|x|\le1}|x|\nu(\dd x)<\infty$. For NTS, $\nu(x)\sim |x|^{-(2\alpha+1)}$ near zero. Thus activity is finite for $\alpha<0$ and infinite for $\alpha\ge0$; in the infinite-activity case, variation is finite for $\alpha<1/2$ and infinite for $\alpha\ge1/2$. Lemma~D.4 yields:
+\[
+\begin{array}{l|ccc}\toprule
+\text{Process}&\text{FA}&\text{IA, FV}&\text{IA, IV}\\\midrule
+\text{OU-NTS},\ \alpha=-1&\checkmark&&\\
+\text{OU-NTS},\ \alpha=0.4&&\checkmark&\\
+\text{OU-NTS},\ \alpha=0.8&&&\checkmark\\
+\text{NTS-OU},\ \alpha=0.4&&\checkmark&\\
+\text{NTS-OU},\ \alpha=0.8&&&\checkmark\\\bottomrule
+\end{array}
+\]
+NTS-OU is defined only for $\alpha\ge0$, since the NTS law is self-decomposable only in this range. \hfill$\square$
+
+\subsection{Intensity of the finite-activity OU-NTS}
+For finite activity, $Z_{\Delta t}=\sum_{k=1}^{K_{\Delta t}}J_k$, where $K_{\Delta t}\sim\mathrm{Poisson}(\Lambda(\Delta t))$ and the jumps are i.i.d. If $\phi_J$ is the jump characteristic function, then $\Psi_Z(u,\Delta t)=\Lambda(\Delta t)(\phi_J(u)-1)$. Since $\phi_J(u)\to0$ as $|u|\to\infty$ (Riemann--Lebesgue),
+\[
+\Lambda(\Delta t)=-\lim_{|u|\to\infty}\Psi_Z(u,\Delta t).
+\]
+For OU-NTS with $\alpha<0$, the integral term in \eqref{eq:ou_nts_lcf} vanishes in this limit, hence
+\begin{equation}\boxed{\Lambda(\Delta t)=\frac{(1-\alpha)\Delta t}{\kappa|\alpha|}.}\label{eq:ou_nts_intensity}\end{equation}
+For $\alpha=-1$ and $\kappa=0.256$, $\Lambda(\Delta t)=7.8125\Delta t$ and $\mathbb P(K_1=0)=e^{-7.8125}\approx4.0\times10^{-4}$. \hfill$\square$
+
+
+\section{Point (ii): CDF reconstruction and numerical results}
+
+\subsection{From the characteristic function to the CDF}
+The objective is to reconstruct the distribution of the innovation $Z_{\Delta t}$ from its characteristic function and to assess the numerical error as the FFT grid is refined. We set $\Delta t=1$ and consider $N=2^M$ points, with $M=4,\ldots,18$. The characteristic functions used below are those derived in Point~(i).
+
+For a continuous distribution, the CDF can be recovered from the characteristic function through the inversion formula [\cite{BavieraManzoni}, Eq.~(3)]:
+\[
+ P(x)=\frac12-\frac{1}{2\pi}\int_{-\infty}^{+\infty}
+ \frac{e^{-\ii ux}\phi_Z(u,\Delta t)}{\ii u}\,\dd u.
+\]
+The integrand has a pole at $u=0$, which makes the direct numerical inversion unstable. The paper overcomes this issue by shifting the integration path into the complex plane. If the characteristic function is analytic in the strip $\operatorname{Im}(u)\in(-p^+,p^-)$, the shifted formula is [\cite{BavieraManzoni}, Eqs.~(13)--(14)]:
+\begin{equation}\label{eq:cdfshift}
+ P(x)=R_a-\frac{e^{-ax}}{2\pi}\int_{-\infty}^{+\infty}
+ \frac{e^{-\ii ux}\phi_Z(u-\ii a,\Delta t)}{\ii(u-\ii a)}\,\dd u,
+ \qquad
+ R_a=\begin{cases}
+ 1,&0<a<p^+,\\
+ 0,&-p^-<a<0.
+ \end{cases}
+\end{equation}
+The non-zero shift removes the singularity at the origin while preserving the value of the CDF. This is the key stabilisation device of the FGMC method. The same inversion principle is also related to the digital-option inversion formula discussed in Azzone's lecture notes [\cite{Azzone}, Theorem~2.6].
+
+\subsection{Midpoint discretisation and FFT implementation}
+Using a midpoint rule with $N$ points and Fourier step $h$, Eq.~\eqref{eq:cdfshift} becomes [\cite{BavieraManzoni}, Eq.~(15)]
+\begin{equation}\label{eq:cdf_midpoint}
+ \widehat P(x)=R_a-\frac{h e^{-ax}}{\pi}\operatorname{Re}\left[
+ \sum_{n=0}^{N-1}
+ \frac{\phi_Z((n+\tfrac12)h-\ii a,\Delta t)}
+ {\ii(n+\tfrac12)h+a}
+ e^{-\ii x(n+\frac12)h}\right].
+\end{equation}
+The values are evaluated on a symmetric spatial grid with spacing
+\[
+ \Delta x=\frac{2\pi}{Nh},\qquad h\,\Delta x=\frac{2\pi}{N},
+\]
+so that the sum can be computed through an FFT in $O(N\log N)$ operations. In our implementation, one FFT is performed for each sign of the shift. The two resulting CDF reconstructions are then combined: the positive shift is retained for $x\geq0$, while the negative shift is used for $x<0$. This avoids relying on one shift over the entire spatial grid.
+
+\subsection{Treatment of infinite- and finite-activity innovations}
+For infinite-activity (IA) specifications, the full innovation characteristic function
+$\phi_Z(u,\Delta t)=\exp(\Psi_Z(u,\Delta t))$ is inverted directly, as in Algorithm~1 of the paper. Once the two shifted reconstructions have been combined, we retain the largest consecutive set of grid points for which $\widehat P$ is strictly increasing and takes values in $(0,1)$. This restriction is necessary because small numerical oscillations may occur near the boundaries of the FFT grid. The retained CDF values are then used to construct the inverse map $\widehat P^{-1}$ by PCHIP (a shape-preserving piecewise cubic Hermite interpolant). Outside the retained probability range, the inverse is extended using exponential tails. This is the implementation used by the sampler: rather than interpolating $P(x)$ and numerically inverting the interpolant at every draw, it interpolates the inverse map directly. The paper describes cubic splines with not-a-knot boundary conditions for the CDF; our PCHIP inverse interpolation is a practical implementation choice that preserves monotonicity and avoids artificial oscillations. A uniform random variable can then be mapped directly to an innovation sample.
+
+For finite-activity (FA) processes, the innovation distribution has an atom at zero. In this case, the full characteristic function does not vanish at infinity and cannot be inverted directly by Algorithm~1. We therefore separate the no-jump event, as prescribed by Algorithm~2. Let $\Lambda(\Delta t)$ be the jump intensity. We first draw
+\[
+ B_{\Delta t}\sim\operatorname{Bernoulli}\!\left(1-e^{-\Lambda(\Delta t)}\right),
+ \qquad Z_{\Delta t}=0\quad\text{if }B_{\Delta t}=0.
+\]
+Conditional on at least one jump, the characteristic function to be inverted is
+\begin{equation}\label{eq:conditional_cf}
+ \phi_Z^C(u,\Delta t)
+ =\frac{e^{\Psi_Z(u,\Delta t)+\Lambda(\Delta t)}-1}
+ {e^{\Lambda(\Delta t)}-1}.
+\end{equation}
+We apply the same shifted FFT reconstruction to $\phi_Z^C$. Thus, the continuous conditional distribution is simulated by Algorithm~1, while the atom at zero is handled by the Bernoulli step of Algorithm~2. The overall branching procedure is shown in Figure~\ref{fig:fgmc_flowchart}.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.68\linewidth]{flowchart.png}
+ \caption{Flowchart of the FGMC algorithm. The IA branch directly reconstructs the innovation CDF, whereas the FA branch first isolates the no-jump atom and then reconstructs the conditional CDF. Reproduced from Fig.~1 of Baviera and Manzoni~\cite{BavieraManzoni}.}
+ \label{fig:fgmc_flowchart}
+\end{figure}
+
+\subsection{Numerical parameter selection and error control}
+The three numerical parameters are the FFT resolution $N=2^M$, the Fourier integration step $h$, and the imaginary shift $a$. Proposition~4 of the paper separates the CDF error into a truncation contribution, controlled mainly by $Nh$, and a discretisation contribution, controlled by $h$ and the shift. In compact form, for a characteristic function with exponential decay,
+\[
+ \mathcal E(x)\ \lesssim\
+ \underbrace{\frac{B e^{-ax}}{\pi\omega}
+ \frac{e^{-\ell(Nh)^\omega}}{\ell(Nh)^\omega}}_{\text{truncation}}
+ +\underbrace{\frac{1+e^{-2ax}\phi_Z(-2\ii a)}
+ {e^{2\pi|a|/h}-e^{-2\pi|a|/h}}}_{\text{discretisation}},
+\]
+whereas in the power-law case the first term is proportional to $(Nh)^{-\omega}$ instead. The same bound is applied to the conditional characteristic function in the FA case. These estimates explain why the Fourier step should be chosen by balancing the two sources of error rather than kept arbitrary.
+
+\paragraph{Choice of the shift.}
+The analyticity strip determines the admissible shifts. We use the factor \texttt{fa}=0.9 and set
+\[
+ a_+=0.9\,\frac{p^+}{2},\qquad
+ a_-=-0.9\,\frac{p^-}{2}.
+\]
+The positive shift is used on the non-negative half of the grid and the negative shift on the negative half. The factor $0.9$ places each shift close to, but strictly inside, the admissible boundary, reducing the discretisation contribution without leaving the analyticity region. This is consistent with the practical guidance in Section~5.3 of the paper.
+
+\paragraph{Choice of the Fourier step.}
+For IA specifications, the modulus of the characteristic function has exponential decay,
+$|\phi_Z(u-\ii a,1)|\lesssim e^{-\ell|u|^\omega}$. Following Section~5.3, the code selects
+\[
+ h_N=\max\!\left\{
+ \left(\frac{2\pi|a_+|}{\ell N^\omega}\right)^{\!1/(\omega+1)},
+ 0.01\right\}.
+\]
+The same $h_N$ is used for the positive- and negative-shift reconstructions. For FA, the conditional characteristic function has power-law decay, so the practical rule in the paper is to use the fixed step $h_N=0.01$. Thus, $M$ is the main parameter varied in the experiment.
+
+For the NTS specifications considered here, the decay exponents and constants are available analytically. For $\alpha\in(0,1)$, $\omega=2\alpha$, with
+\[
+ \ell_{\mathrm{OU-NTS}}=
+ \left(\frac{\sigma^2}{2}\right)^\alpha
+ \left(\frac{1-\alpha}{\kappa}\right)^{1-\alpha}
+ \frac{1-e^{-2\alpha b\Delta t}}{2\alpha^2b},
+ \qquad
+ \ell_{\mathrm{NTS-OU}}=
+ \frac{(\sigma^2/2)^\alpha}{\alpha}
+ \left(\frac{1-\alpha}{\kappa}\right)^{1-\alpha}
+ (1-e^{-2\alpha b\Delta t}).
+\]
+For the FA OU-NTS case with $\alpha<0$, the conditional characteristic function has power-law decay with $\omega=2|\alpha|$ [\cite{BavieraManzoni}, Lemma~5 and Lemma~D.5]. In particular, for the case $\alpha=-1$ used here, $\omega=2$, which motivates the $N^{-2}$ reference slope in the error plot. The exponent $2\alpha$ in the IA cases (and $2|\alpha|$ in the FA case) comes from the quadratic term in the NTS subordination function.
+
+\paragraph{Reference resolution.}
+The error is estimated against a separate numerical reference reconstruction. For FA, the code uses
+\[
+ M_{\mathrm{ref}}=\max(M_s)+4=22,\qquad
+ N_{\mathrm{ref}}=2^{22}=4,194,304,
+\]
+where $M_s=4{:}18$ is the set of tested resolutions. This choice provides a substantially extended frequency range for the power-law case. For IA, the reference resolution is selected adaptively from the exponential tail bound. With target tail tolerance $\varepsilon_{\mathrm{tail}}=10^{-12}$, we set
+\[
+ u_{\max}=\left(\frac{-\log\varepsilon_{\mathrm{tail}}}{\ell}\right)^{1/\omega},
+ \qquad
+ M_{\mathrm{ref}}=
+ \left\lceil\log_2\!\left(\frac{u_{\max}}{0.01}\right)\right\rceil+1.
+\]
+The additional unit in $M_{\mathrm{ref}}$ provides a factor-two safety margin. For $b=0.2162$, $\sigma=0.201$, $\kappa=0.256$, $\theta=0$ and $\Delta t=1$, the resulting values are $M_{\mathrm{ref}}=14,15,15,18$ for OU-NTS ($\alpha=0.8$), OU-NTS ($\alpha=0.4$), NTS-OU ($\alpha=0.8$) and NTS-OU ($\alpha=0.4$), respectively. These reference CDFs are numerical benchmarks, not exact analytical CDFs; consequently, the reported errors measure agreement with a high-resolution numerical reconstruction.
+
+\paragraph{Implementation note: Gauss--Legendre quadrature.}
+For OU-NTS, the innovation log-characteristic function is obtained from the integral
+\[
+ \Psi_Z(u,\Delta t)=\int_0^{\Delta t}
+ \psi_{\mathrm{NTS}}(ue^{-bs})\,\dd s,
+\]
+which is evaluated numerically. We use Gauss--Legendre quadrature rather than a direct low-order integration rule. If $(x_j,w_j)_{j=1}^{n_q}$ are the nodes and weights on $[-1,1]$, the change of variables to $[0,\Delta t]$ gives
+\[
+ \int_0^{\Delta t}f(s)\,\dd s\approx
+ \frac{\Delta t}{2}\sum_{j=1}^{n_q}w_j
+ f\!\left(\frac{\Delta t}{2}(x_j+1)\right).
+\]
+The implementation starts with $n_q=50$ nodes and doubles the number successively ($50,100,200,400,800$). It stops when the maximum absolute difference between two consecutive log-characteristic-function approximations is at most $10^{-12}$, or when the maximum of 800 nodes is reached. Frequencies are processed in blocks of at most 8192 elements to limit memory usage. This tolerance controls the quadrature error in $\Psi_Z$; it is distinct from the CDF reconstruction error reported in the next subsection. NTS-OU does not require this quadrature because its innovation log-characteristic function is available in closed form from the difference of two NTS exponents.
+
+\subsection{Error measure and numerical results}
+For each $M$, the numerical CDF is compared with the reference at 61 equally spaced test points in $\mathcal X_{\mathrm{test}}=[-1,1]$:
+\[
+ \mathcal E_M=\max_{x\in\mathcal X_{\mathrm{test}}}
+ \left|\widehat P_M(x)-\widehat P_{\mathrm{ref}}(x)\right|.
+\]
+At these test points, the code evaluates the same shifted midpoint inversion sum directly, rather than interpolating the FFT grid values. The FFT reconstruction is nevertheless the method used by the sampler; the direct evaluation is used only to compare the Fourier inversion error at common test locations. Hence, $\mathcal E_M$ is a maximum over the selected 61 points, not a certified supremum over all $x\in\mathbb R$. In the FA column, both CDFs refer to the distribution conditional on at least one jump; the atom at zero is handled separately by the Bernoulli draw.
+
+\begin{table}[htbp]
+ \centering
+ \scriptsize
+ \setlength{\tabcolsep}{3.2pt}
+ \renewcommand{\arraystretch}{1.08}
+ \begin{tabular}{rrr rrrr}
+  \toprule
+  $M$ & $N=2^M$ & \shortstack{OU-NTS\\$\alpha=0.8$} & \shortstack{OU-NTS\\$\alpha=0.4$} & \shortstack{OU-NTS\\$\alpha=-1$ (FA)} & \shortstack{NTS-OU\\$\alpha=0.8$} & \shortstack{NTS-OU\\$\alpha=0.4$}\\
+  \midrule
+   4 & 16      & 6.33e-05 & 5.85e-06 & 4.73e-01 & 1.61e-03 & 5.93e-03\\
+   5 & 32      & 3.60e-07 & 3.66e-08 & 4.46e-01 & 5.20e-05 & 8.67e-04\\
+   6 & 64      & 1.32e-10 & 3.53e-11 & 3.94e-01 & 2.71e-07 & 6.55e-05\\
+   7 & 128     & \textbf{8.88e-16} & \textbf{2.89e-15} & 2.95e-01 & 8.60e-11 & 1.92e-06\\
+   8 & 256     & 1.05e-15 & 9.99e-16 & 1.48e-01 & \textbf{1.11e-15} & 1.65e-08\\
+   9 & 512     & 9.99e-16 & 9.44e-16 & 4.54e-02 & 6.66e-16 & 2.54e-11\\
+  10 & 1024    & 9.99e-16 & 1.11e-15 & 8.88e-03 & 5.83e-16 & \textbf{4.16e-15}\\
+  11 & 2048    & 1.11e-15 & 9.99e-16 & 1.43e-03 & 8.88e-16 & 1.55e-15\\
+  12 & 4096    & 1.17e-15 & 1.55e-15 & 1.10e-04 & 1.11e-15 & 1.22e-15\\
+  13 & 8192    & 1.55e-15 & 1.33e-15 & 1.89e-05 & 7.77e-16 & 9.99e-16\\
+  14 & 16384   & 2.55e-15 & 1.89e-15 & 2.75e-06 & 1.36e-15 & 4.44e-16\\
+  15 & 32768   & 1.78e-15 & 2.00e-15 & 5.04e-07 & 1.44e-15 & 1.33e-15\\
+  16 & 65536   & 8.88e-16 & 2.11e-15 & 6.70e-08 & 2.33e-15 & 1.50e-15\\
+  17 & 131072  & 0.00e+00 & 1.28e-15 & 5.22e-09 & 1.44e-15 & 1.25e-15\\
+  18 & 262144  & 0.00e+00 & 2.55e-15 & \textbf{5.66e-10} & 0.00e+00 & 3.28e-15\\
+  \bottomrule
+ \end{tabular}
+ \caption{Estimated maximum error of the reconstructed innovation CDF on the 61 test points, for increasing FFT resolutions. The FA column refers to the conditional CDF after separating the atom at zero. Bold entries mark the first near-machine-precision results for the IA specifications and the final FA error.}
+ \label{tab:cdf_error}
+\end{table}
+
+Figure~\ref{fig:cdf_error} displays the complete error profiles and complements the numerical values in Table~\ref{tab:cdf_error}. The left panel shows that all four IA specifications converge very rapidly. OU-NTS with $\alpha=0.8$ and $\alpha=0.4$ reach errors of the order of $10^{-15}$ already at $N=128$ ($M=7$). NTS-OU with $\alpha=0.8$ reaches the same scale at $N=256$ ($M=8$), while NTS-OU with $\alpha=0.4$ reaches it around $N=1024$ ($M=10$). The different resolutions at which the plateau is reached are consistent with the different decay constants and exponents of the corresponding characteristic functions. Overall, the four IA curves exhibit the rapid, exponential error decrease predicted by Proposition~6.
+
+For larger values of $N$, the IA errors fluctuate around $10^{-15}$ instead of decreasing monotonically. This is expected once the truncation and discretisation errors become smaller than the numerical effects associated with floating-point arithmetic and the finite-resolution reference. In particular, entries printed as $0.00\mathrm{e}{+00}$ indicate that the difference is rounded to zero at the displayed precision; they do not mean that the numerical CDF is analytically exact.
+
+The FA case, OU-NTS with $\alpha=-1$, displays a distinctly slower but persistent decrease. Its estimated error falls from $4.73\times10^{-1}$ at $N=16$ to $5.66\times10^{-10}$ at $N=262144$, a reduction of almost nine orders of magnitude. This is consistent with the power-law convergence stated in Proposition~6. Since $\omega=2|\alpha|=2$ for this specification, the dashed $N^{-2}$ curve provides a useful reference slope for the expected algebraic behaviour. It should be interpreted as a theoretical guide to the rate, rather than as an exact fit to every numerical point.
+
+The right panel focuses on the IA models and plots the error against $N^{\omega/(\omega+1)}$. This rescaling is natural when $h_N$ is selected according to Section~5.3: the exponential decay bound is then expressed in terms of this power of $N$. The rapid downward movement of all four curves is therefore another visual confirmation of the exponential convergence regime. Taken together, the table and the two panels show the central distinction of Proposition~6: exponential error decay for the IA specifications and algebraic decay for the FA specification.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\linewidth]{Run_ii_cdf_error.png}
+ \caption{Estimated CDF reconstruction error for the five model specifications. Left: error versus $N$, with an $N^{-2}$ reference slope for the FA case. Right: IA errors versus the rescaled variable $N^{\omega/(\omega+1)}$.}
+ \label{fig:cdf_error}
+\end{figure}
+
+\begin{thebibliography}{9}\small
+\bibitem{BavieraManzoni} R. Baviera and P. Manzoni, \emph{Fast and general simulation of Lévy-driven Ornstein--Uhlenbeck processes for energy derivatives}, Journal of Computational and Applied Mathematics, 487 (2026), 117768.
+\bibitem{Azzone} M. Azzone, \emph{Computational Finance -- Lecture Notes}, Politecnico di Milano, 2026.
+\end{thebibliography}
+
+\end{document}
