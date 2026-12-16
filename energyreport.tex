@@ -24,7 +24,7 @@
 \begin{document}
 
 {\large\textbf{Energy Project}}\\[-2pt]
-{\footnotesize Andrea Rivadossi, Stefano De Amicis, Matteo Capoferri, Riccardo Cataldi, Chiara Rosati}
+{\footnotesize Andrea Rivadossi, Stefano De Amici, Matteo Capoferri, Riccardo Cataldi, Chiara Rosati}
 \vspace{3pt}\hrule\vspace{4pt}
 
 \small
@@ -189,7 +189,7 @@ We apply the same shifted FFT reconstruction to $\phi_Z^C$. Thus, the continuous
 
 \begin{figure}[htbp]
  \centering
- \includegraphics[width=0.68\linewidth]{flowchart.png}
+ \includegraphics[width=0.5\linewidth]{flowchart.png}
  \caption{Flowchart of the FGMC algorithm. The IA branch directly reconstructs the innovation CDF, whereas the FA branch first isolates the no-jump atom and then reconstructs the conditional CDF. Reproduced from Fig.~1 of Baviera and Manzoni~\cite{BavieraManzoni}.}
  \label{fig:fgmc_flowchart}
 \end{figure}
@@ -319,9 +319,134 @@ The right panel focuses on the IA models and plots the error against $N^{\omega/
  \label{fig:cdf_error}
 \end{figure}
 
+
+
+\section {Point (iii): Simulation of $X_1$ and comparison of cumulants}
+
+We simulate $X_1$ with $T=1$, $X_0=0$, $N_{\mathrm{sim}}=10^7$
+and $M=16$, considering five model configurations for both
+$\theta=0$ and $\theta=0.1$. The first four exact cumulants are
+compared with their empirical estimates. All cumulants are
+multiplied by $10^3$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact and empirical cumulants ($\times 10^3$) and
+computational times for $N_{\mathrm{sim}}=10^7$ and $M=16$.}
+\label{tab:point_iii}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ccc|cc|cc|cc|cc|ccc}
+\hline
+Model & $\alpha$ & $\theta$
+& $c_1$ Exact & $c_1$ FGMC
+& $c_2$ Exact & $c_2$ FGMC
+& $c_3$ Exact & $c_3$ FGMC
+& $c_4$ Exact & $c_4$ FGMC
+& Build [s] & Sampling [s] & Total [s] \\
+\hline
+OUNTS &  0.8 & 0
+& 0.000 & -0.014 & 32.800 & 32.794 & 0.000 & 0.001 & 0.839 & 0.826
+& 3.78 & 0.74 & 4.51 \\
+OUNTS &  0.4 & 0
+& 0.000 & 0.094 & 32.800 & 32.796 & 0.000 & -0.006 & 0.839 & 0.843
+& 0.54 & 0.71 & 1.25 \\
+OUNTS & -1.0 & 0
+& 0.000 & -0.033 & 32.800 & 32.814 & 0.000 & 0.006 & 0.839 & 0.845
+& 0.36 & 0.85 & 1.21 \\
+NTSOU &  0.8 & 0
+& 0.000 & -0.009 & 14.183 & 14.169 & 0.000 & 0.007 & 0.726 & 0.721
+& 0.02 & 0.64 & 0.66 \\
+NTSOU &  0.4 & 0
+& 0.000 & -0.010 & 14.183 & 14.190 & 0.000 & 0.007 & 0.726 & 0.733
+& 0.01 & 0.80 & 0.81 \\
+GAUSS & -- & 0
+& 0.000 & -0.007 & 32.800 & 32.806 & 0.000 & 0.001 & 0.000 & 0.001
+& -- & 0.06 & 0.06 \\
+\hline
+OUNTS &  0.8 & 0.1
+& 89.929 & 90.035 & 34.879 & 34.910 & 2.572 & 2.576 & 1.551 & 1.549
+& 3.81 & 0.70 & 4.51 \\
+OUNTS &  0.4 & 0.1
+& 89.929 & 89.960 & 34.879 & 34.885 & 2.412 & 2.417 & 1.136 & 1.145
+& 0.51 & 0.65 & 1.16 \\
+OUNTS & -1.0 & 0.1
+& 89.929 & 89.902 & 34.879 & 34.910 & 2.355 & 2.370 & 1.002 & 1.009
+& 0.33 & 0.83 & 1.16 \\
+NTSOU &  0.8 & 0.1
+& 19.443 & 19.451 & 15.081 & 15.079 & 1.668 & 1.676 & 1.342 & 1.347
+& 0.06 & 0.66 & 0.72 \\
+NTSOU &  0.4 & 0.1
+& 19.443 & 19.484 & 15.081 & 15.088 & 1.564 & 1.563 & 0.982 & 0.976
+& 0.01 & 0.82 & 0.83 \\
+GAUSS & -- & 0.1
+& 0.000 & -0.030 & 32.800 & 32.792 & 0.000 & -0.005 & 0.000 & 0.001
+& -- & 0.06 & 0.06 \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Methodology.}
+
+Following Baviera and Manzoni (2026), we implemented Algorithms 1
+and 2. Algorithm 1 handles infinite-activity (IA) processes:
+the characteristic function is inverted through the FFT to
+reconstruct the CDF, which is then interpolated to obtain its
+inverse for sampling. Algorithm 2 accounts for finite-activity
+(FA) processes by treating separately the probability of observing
+no jumps. In our experiments, Algorithm 2 is used for OUNTS with
+$\alpha=-1$, while Algorithm 1 is used for all other Lévy-driven
+configurations.
+
+Since $X_0=0$, the OU dynamics simplify to
+\[
+X_1=e^{-bT}X_0+Z_T=Z_T.
+\]
+
+\paragraph{Interpolation.}
+
+The paper employs cubic spline interpolation. We also tested
+MATLAB's PCHIP interpolation for the inverse CDF. Both methods
+produced practically identical cumulant estimates; however, cubic
+splines repeatedly generated warnings about ill-conditioned
+interpolation systems due to the highly irregular probability
+grid. PCHIP avoided these warnings while preserving comparable
+results. We therefore adopted it in our final implementation as
+a numerically more stable alternative for our grid.
+
+\paragraph{Results and computational times.}
+
+The empirical cumulants agree very closely with their exact
+counterparts for both values of $\theta$. In particular, the
+theoretical zero values of the first and third cumulants for
+$\theta=0$ are reproduced with only small Monte Carlo deviations.
+The agreement remains excellent for $\theta=0.1$, where the
+distribution is asymmetric. The residual discrepancies are
+consistent with finite-sample Monte Carlo variability.
+
+The construction of the FGMC sampler requires approximately
+$0.01$--$3.81$ seconds, while generating $10^7$ samples takes
+approximately $0.64$--$0.85$ seconds. This distinction is
+expected: construction involves FFT-based CDF reconstruction
+and inverse-CDF interpolation, whereas sampling uses the
+precomputed inverse CDF. For Gaussian OU, no numerical
+reconstruction is needed, and direct Gaussian sampling takes
+approximately $0.06$ seconds. The sampler construction cost
+can also be reused across multiple simulation batches with
+unchanged parameters.
+
+Overall, the results confirm the accuracy of the implemented
+FGMC procedure for both symmetric and asymmetric configurations.
+
+
+
+
+
 \begin{thebibliography}{9}\small
 \bibitem{BavieraManzoni} R. Baviera and P. Manzoni, \emph{Fast and general simulation of Lévy-driven Ornstein--Uhlenbeck processes for energy derivatives}, Journal of Computational and Applied Mathematics, 487 (2026), 117768.
 \bibitem{Azzone} M. Azzone, \emph{Computational Finance -- Lecture Notes}, Politecnico di Milano, 2026.
 \end{thebibliography}
+
+
 
 \end{document}
