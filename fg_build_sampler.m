@@ -37,7 +37,9 @@ else
     end
     switch opts.hrule
         case 'paper'
-            h = hpaper;
+            if ~FA
+                h = hpaper;
+            end
         case 'halfwidth'
             % Fix for small time steps (point (vi)).  The half-width of the x-grid is pi/h.  Both the tail mass
             % beyond it, exp(-p pi/h), and the aliasing (discretisation) error exp(-2 a pi/h) are <= epsT when
