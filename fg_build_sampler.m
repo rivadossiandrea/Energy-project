@@ -11,6 +11,8 @@ if ~isfield(opts,'interp'),    opts.interp = 'pchip'; end % We tried spline but 
                                                           % Warning: Matrix is close to singular or badly scaled. Results may be
                                                           % inaccurate. RCOND =  9.181082e-27. 
 if ~isfield(opts,'tailright'), opts.tailright = 'log1m'; end
+if ~isfield(opts,'hrule'),     opts.hrule = 'paper'; end
+if ~isfield(opts,'epsT'),      opts.epsT = 1e-12; end
 N  = 2^M;
 FA = fg_isFA(P);
 [pp, pm] = fg_strip(P);
@@ -31,7 +33,22 @@ if isfield(opts,'h') && ~isempty(opts.h)
 else
     [ell, om] = fg_decay(P, dt); % l is the constant of the decay while omega is the parameter which describes the kind of decay
     if FA, h = 0.01;
-    else,  h = max((2*pi*ap/(ell*N^om))^(1/(om+1)), 0.01); % given by the paper
+    else,  hpaper = max((2*pi*ap/(ell*N^om))^(1/(om+1)), 0.01); % given by the paper p10, 5.3 BM
+    end
+    switch opts.hrule
+        case 'paper'
+            h = hpaper;
+        case 'halfwidth'
+            % Fix for small time steps (point (vi)).  The half-width of the x-grid is pi/h.  Both the tail mass
+            % beyond it, exp(-p pi/h), and the aliasing (discretisation) error exp(-2 a pi/h) are <= epsT when
+            %     pi/h >= ln(1/epsT)/(fa p)      (a = fa p/2),   i.e.   h <= hW = pi fa p / ln(1/epsT).
+            % The paper's rule only balances truncation and discretisation of the CDF; when dt is small ell is tiny
+            % and the rule returns an h that is too large (grid narrower than the tails).  For FA the fixed 1% is
+            % too small (dx = 2 pi/(N h) is larger than the scale of the law).
+            hW = pi*opts.fa*min(pp,pm)/log(1/opts.epsT);
+            if FA, h = hW; else, h = min(hpaper, hW); end
+        otherwise
+            error('unknown hrule');
     end
 end
 [x , Pn] = fg_cdf_fft(phi, an, h, M); % returns the grip where the CDF is computed and the values of the CDF with neg. shift --> P_n(x) = CDF with neg. shift

@@ -1,10 +1,10 @@
 function Psi = fg_logcf(u, dt, P)
 % FG_LOGCF  Log-characteristic function Psi_Z(u,dt) of the OU innovation Z_dt.
 %   OU-NTS : Psi_Z = int_0^dt psi_X(u e^{-b s}) ds           (BM p.4 (5), p.19 (B.3))
-%            evaluated with Gauss-Legendre quadrature in s.
+%            evaluated with Gauss-Legendre quadrature in s: number of nodes doubled until convergence.
 %   NTS-OU : Psi_Z = psi_X(u) - psi_X(u e^{-b dt})            (BM p.5 (8), p.19 (B.4))
 %   GAUSS  : Psi_Z = -u^2 sigma^2 (1-e^{-2 b dt})/(4 b)       (BM p.2 (2))
-% u may be a complex array (any shape).
+
 sz = size(u);
 switch P.model
     case 'GAUSS'
@@ -22,6 +22,7 @@ switch P.model
     % Maximum number of quadrature nodes allowed.
     % This prevents the loop from running indefinitely
     % if the required tolerance is never reached.
+    % 50->100->200->400->800
 
     tol_GL = 1e-12;
     % Tolerance used to check numerical convergence
@@ -112,16 +113,17 @@ switch P.model
         % if an array is empty.
         % The comparison can only be performed from the second
         % iteration onwards, when a previous result exists.
-
-            err_GL = max(abs(Psi-Psi_old));
-            % Computes the absolute difference between the two
+            ok = isfinite(Psi) & isfinite(Psi_old);
+            % overflow --> ignore
+            if ~any(ok), break; end  % nothing finite to converge: exp(Psi) = 0 anyway
+            err_GL = max(abs(Psi(ok) - Psi_old(ok)));            % Computes the absolute difference between the two
             % quadrature approximations.
             % abs calculates the absolute value element by element.
             % max selects the largest difference.
             % Therefore, this is the maximum difference between
             % the current and previous integration results.
 
-            if err_GL <= tol_GL
+            if err_GL <= tol_GL*max(1, max(abs(Psi(ok))))
             % Checks whether the maximum difference between
             % the two approximations is smaller than or equal
             % to the prescribed tolerance.
@@ -139,7 +141,7 @@ switch P.model
 
         if nq >= nq_max
         % Checks whether the maximum allowed number
-        % of quadrature nodes has been reached.
+        % of quadrature nodes has been reached. Tolerance not reached
 
             break;
             % Terminates the loop to prevent further iterations.
