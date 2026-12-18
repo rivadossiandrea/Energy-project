@@ -124,9 +124,8 @@ switch P.model
             % the current and previous integration results.
 
             if err_GL <= tol_GL*max(1, max(abs(Psi(ok))))
-            % Checks whether the maximum difference between
-            % the two approximations is smaller than or equal
-            % to the prescribed tolerance.
+            % "relative tolerance: the absolute value of Ψ reaches 10³–10⁴,
+            % where rounding noise (~10⁻¹¹) exceeds an absolute 10⁻¹²"
 
                 break;
                 % Immediately terminates the while loop.
