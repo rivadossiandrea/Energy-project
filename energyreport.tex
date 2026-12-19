@@ -5,6 +5,7 @@
 \usepackage[english]{babel}
 \usepackage{amsmath,amssymb,mathtools}
 \usepackage{geometry,booktabs,hyperref,setspace,graphicx}
+\usepackage{placeins}
 \geometry{margin=1.8cm}
 \setstretch{0.98}
 \setlength{\parindent}{0pt}
@@ -90,7 +91,7 @@ p^\pm/2&3.109&5.386&9.833\\\bottomrule
 The strip does not depend on $b$ or $\Delta t$. Azzone's exponential-moment convention shifts the positive endpoint by one; here we follow the paper's convention. \hfill$\square$
 
 \subsection{Cumulants}
-The cumulants are used as analytical benchmarks for the simulated process. Equations~(7) and (10) give, respectively,
+The cumulants are used as analytical benchmarks for the simulated process. The two specifications are characterised by the cumulant formulas in [1, Eqs.~(7) and (10)], respectively:
 \[
 c_k^{\rm OU-NTS}(X_t)=\frac{1-e^{-kbt}}{kb}c_k(L_1),\qquad c_k^{\rm NTS-OU}(X_t)=(1-e^{-kbt})c_k(X),
 \]
@@ -110,7 +111,20 @@ Gaussian OU & $\sigma^2\frac{1-e^{-2b}}{2b}=32.800$ & $0$ \\
 \end{center}
 
 \subsection{Classification by activity and variation}
-A process has finite activity if $\int_{\mathbb R}\nu(\dd x)<\infty$; it has infinite activity and finite variation if $\int\nu(\dd x)=\infty$ but $\int_{|x|\le1}|x|\nu(\dd x)<\infty$. For NTS, $\nu(x)\sim |x|^{-(2\alpha+1)}$ near zero. Thus activity is finite for $\alpha<0$ and infinite for $\alpha\ge0$; in the infinite-activity case, variation is finite for $\alpha<1/2$ and infinite for $\alpha\ge1/2$. Lemma~D.4 yields:
+A process has finite activity if $\int_{\mathbb R}\nu(\dd x)<\infty$;
+it has infinite activity and finite variation if
+$\int\nu(\dd x)=\infty$ but
+$\int_{|x|\leq1}|x|\nu(\dd x)<\infty$.
+For NTS, when $\alpha>-1/2$, the Lévy density behaves near zero as
+\[
+\nu(x)\sim |x|^{-(2\alpha+1)}.
+\]
+For the finite-activity case $\alpha=-1$ considered here, the
+Lévy density is instead bounded near zero. Consequently, activity
+is finite for $\alpha<0$ and infinite for $\alpha\geq0$; in the
+infinite-activity case, variation is finite for $\alpha<1/2$
+and infinite for $\alpha\geq1/2$.
+The classification in [1, Lemma D.4] gives:
 \[
 \begin{array}{l|ccc}\toprule
 \text{Process}&\text{FA}&\text{IA, FV}&\text{IA, IV}\\\midrule
@@ -133,7 +147,7 @@ For OU-NTS with $\alpha<0$, the integral term in \eqref{eq:ou_nts_lcf} vanishes 
 For $\alpha=-1$ and $\kappa=0.256$, $\Lambda(\Delta t)=7.8125\Delta t$ and $\mathbb P(K_1=0)=e^{-7.8125}\approx4.0\times10^{-4}$. \hfill$\square$
 
 
-\section{Point (ii): CDF reconstruction and numerical results}
+\section{Point (ii)}
 
 \subsection{From the characteristic function to the CDF}
 The objective is to reconstruct the distribution of the innovation $Z_{\Delta t}$ from its characteristic function and to assess the numerical error as the FFT grid is refined. We set $\Delta t=1$ and consider $N=2^M$ points, with $M=4,\ldots,18$. The characteristic functions used below are those derived in Point~(i).
@@ -185,14 +199,7 @@ Conditional on at least one jump, the characteristic function to be inverted is
  =\frac{e^{\Psi_Z(u,\Delta t)+\Lambda(\Delta t)}-1}
  {e^{\Lambda(\Delta t)}-1}.
 \end{equation}
-We apply the same shifted FFT reconstruction to $\phi_Z^C$. Thus, the continuous conditional distribution is simulated by Algorithm~1, while the atom at zero is handled by the Bernoulli step of Algorithm~2. The overall branching procedure is shown in Figure~\ref{fig:fgmc_flowchart}.
-
-\begin{figure}[htbp]
- \centering
- \includegraphics[width=0.5\linewidth]{flowchart.png}
- \caption{Flowchart of the FGMC algorithm. The IA branch directly reconstructs the innovation CDF, whereas the FA branch first isolates the no-jump atom and then reconstructs the conditional CDF. Reproduced from Fig.~1 of Baviera and Manzoni~\cite{BavieraManzoni}.}
- \label{fig:fgmc_flowchart}
-\end{figure}
+We apply the same shifted FFT reconstruction to $\phi_Z^C$. Thus, the continuous conditional distribution is simulated by Algorithm~1, while the atom at zero is handled by the Bernoulli step of Algorithm~2. 
 
 \subsection{Numerical parameter selection and error control}
 The three numerical parameters are the FFT resolution $N=2^M$, the Fourier integration step $h$, and the imaginary shift $a$. Proposition~4 of the paper separates the CDF error into a truncation contribution, controlled mainly by $Nh$, and a discretisation contribution, controlled by $h$ and the shift. In compact form, for a characteristic function with exponential decay,
@@ -211,7 +218,14 @@ The analyticity strip determines the admissible shifts. We use the factor \textt
  a_+=0.9\,\frac{p^+}{2},\qquad
  a_-=-0.9\,\frac{p^-}{2}.
 \]
-The positive shift is used on the non-negative half of the grid and the negative shift on the negative half. The factor $0.9$ places each shift close to, but strictly inside, the admissible boundary, reducing the discretisation contribution without leaving the analyticity region. This is consistent with the practical guidance in Section~5.3 of the paper.
+The positive shift is used on the non-negative half of the grid
+and the negative shift on the negative half. Proposition~4 in [1]
+also requires $\phi_Z(-2ia)$ to exist in the discretisation-error
+bound. Hence the shifts must satisfy
+$0<a_+<p^+/2$ and $-p^-/2<a_-<0$.
+We choose the factor $0.9$ to remain strictly inside these
+admissible bounds while keeping the shifts close to the strip
+boundaries.
 
 \paragraph{Choice of the Fourier step.}
 For IA specifications, the modulus of the characteristic function has exponential decay,
@@ -235,22 +249,63 @@ For the NTS specifications considered here, the decay exponents and constants ar
  \left(\frac{1-\alpha}{\kappa}\right)^{1-\alpha}
  (1-e^{-2\alpha b\Delta t}).
 \]
-For the FA OU-NTS case with $\alpha<0$, the conditional characteristic function has power-law decay with $\omega=2|\alpha|$ [\cite{BavieraManzoni}, Lemma~5 and Lemma~D.5]. In particular, for the case $\alpha=-1$ used here, $\omega=2$, which motivates the $N^{-2}$ reference slope in the error plot. The exponent $2\alpha$ in the IA cases (and $2|\alpha|$ in the FA case) comes from the quadratic term in the NTS subordination function.
+For the FA OU-NTS case with $\alpha<0$, the conditional
+characteristic function has power-law decay with
+$\omega=2|\alpha|$, as established in Lemma~5 of [1].
+In particular, for $\alpha=-1$, $\omega=2$, giving the
+theoretical $N^{-2}$ reference rate for the CDF reconstruction
+error. The exponent $2\alpha$ in the IA cases and $2|\alpha|$
+in the FA case arise from the quadratic term in the NTS
+subordination function.
 
-\paragraph{Reference resolution.}
-The error is estimated against a separate numerical reference reconstruction. For FA, the code uses
+\paragraph{Reference resolution and stability.} The errors are measured against a separate high-resolution numerical reference reconstruction. The choice of the reference resolution depends on the activity of the process.
+
+For finite-activity (FA) specifications, we set
 \[
- M_{\mathrm{ref}}=\max(M_s)+4=22,\qquad
- N_{\mathrm{ref}}=2^{22}=4,194,304,
+M_{\mathrm{ref}}=\max(M_s)+4=22,
 \]
-where $M_s=4{:}18$ is the set of tested resolutions. This choice provides a substantially extended frequency range for the power-law case. For IA, the reference resolution is selected adaptively from the exponential tail bound. With target tail tolerance $\varepsilon_{\mathrm{tail}}=10^{-12}$, we set
+where \(M_s=4,\ldots,18\) is the set of tested resolutions. This choice provides a substantially finer frequency grid than those used in the convergence study.
+
+For infinite-activity (IA) specifications, the reference resolution is selected adaptively according to the exponential decay of the characteristic function, \( |\phi_Z(u)|\sim e^{-\ell |u|^\omega}\). We impose a tail tolerance \(\varepsilon_{\mathrm{tail}}=10^{-12}\), defining
 \[
- u_{\max}=\left(\frac{-\log\varepsilon_{\mathrm{tail}}}{\ell}\right)^{1/\omega},
- \qquad
- M_{\mathrm{ref}}=
- \left\lceil\log_2\!\left(\frac{u_{\max}}{0.01}\right)\right\rceil+1.
+u_{\max}=\left(\frac{-\log\varepsilon_{\mathrm{tail}}}{\ell}\right)^{1/\omega},
+\qquad
+M_{\mathrm{ref}}=
+\left\lceil\log_2\left(\frac{u_{\max}}{0.01}\right)\right\rceil+1.
 \]
-The additional unit in $M_{\mathrm{ref}}$ provides a factor-two safety margin. For $b=0.2162$, $\sigma=0.201$, $\kappa=0.256$, $\theta=0$ and $\Delta t=1$, the resulting values are $M_{\mathrm{ref}}=14,15,15,18$ for OU-NTS ($\alpha=0.8$), OU-NTS ($\alpha=0.4$), NTS-OU ($\alpha=0.8$) and NTS-OU ($\alpha=0.4$), respectively. These reference CDFs are numerical benchmarks, not exact analytical CDFs; consequently, the reported errors measure agreement with a high-resolution numerical reconstruction.
+The additional unit in \(M_{\mathrm{ref}}\) provides a factor-two safety margin in the frequency range.
+
+The numerical stability of each reference reconstruction is assessed by comparing it with the reconstruction obtained at resolution \(M_{\mathrm{ref}}-1\). We report the maximum absolute difference over the test points, denoted by \(\varepsilon_{\mathrm{ref}}\). The resulting values are shown in Table~\ref{tab:reference}.
+
+These differences provide an empirical stability diagnostic, rather than a rigorous upper bound on the reference error. In particular, zero differences indicate agreement at the reported machine precision, not exact equality. Consequently, the reported errors measure agreement with a high-resolution numerical benchmark rather than with an exact analytical CDF.
+
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{8pt}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{lrrr}
+        \toprule
+        Model specification
+        & $M_{\mathrm{ref}}$
+        & $N_{\mathrm{ref}}=2^{M_{\mathrm{ref}}}$
+        & $\varepsilon_{\mathrm{ref}}$ \\
+        \midrule
+        OU-NTS, $\alpha=0.8$  & 14 & 16,384    & $5.6\times10^{-16}$ \\
+        OU-NTS, $\alpha=0.4$  & 15 & 32,768    & $0$ \\
+        OU-NTS, $\alpha=-1$ (FA) & 22 & 4,194,304 & $1.0\times10^{-12}$ \\
+        NTS-OU, $\alpha=0.8$  & 15 & 32,768    & $0$ \\
+        NTS-OU, $\alpha=0.4$  & 18 & 262,144   & $0$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Reference resolutions and numerical stability diagnostics.
+    $\varepsilon_{\mathrm{ref}}$ is the maximum absolute difference
+    between the reference CDFs computed at resolutions
+    $M_{\mathrm{ref}}$ and $M_{\mathrm{ref}}-1$.}
+    \label{tab:reference}
+\end{table}
+
 
 \paragraph{Implementation note: Gauss--Legendre quadrature.}
 For OU-NTS, the innovation log-characteristic function is obtained from the integral
@@ -264,15 +319,24 @@ which is evaluated numerically. We use Gauss--Legendre quadrature rather than a 
  \frac{\Delta t}{2}\sum_{j=1}^{n_q}w_j
  f\!\left(\frac{\Delta t}{2}(x_j+1)\right).
 \]
-The implementation starts with $n_q=50$ nodes and doubles the number successively ($50,100,200,400,800$). It stops when the maximum absolute difference between two consecutive log-characteristic-function approximations is at most $10^{-12}$, or when the maximum of 800 nodes is reached. Frequencies are processed in blocks of at most 8192 elements to limit memory usage. This tolerance controls the quadrature error in $\Psi_Z$; it is distinct from the CDF reconstruction error reported in the next subsection. NTS-OU does not require this quadrature because its innovation log-characteristic function is available in closed form from the difference of two NTS exponents.
+The implementation starts with $n_q=50$ Gauss--Legendre nodes
+and successively doubles their number up to a maximum of 800.
+The stopping criterion is based on a relative tolerance of
+$10^{-12}$, comparing two consecutive approximations of the
+log-characteristic function. Frequencies are processed in
+blocks of at most 8192 elements to limit memory usage.
+This adaptive procedure controls the quadrature error in
+$\Psi_Z$. NTS-OU does not require this quadrature because
+its innovation log-characteristic function is available
+in closed form from the difference of two NTS exponents.
 
 \subsection{Error measure and numerical results}
-For each $M$, the numerical CDF is compared with the reference at 61 equally spaced test points in $\mathcal X_{\mathrm{test}}=[-1,1]$:
+For each $M$, the numerical CDF is compared with the reference at 101 equally spaced test points in $\mathcal X_{\mathrm{test}}=[-1,1]$:
 \[
  \mathcal E_M=\max_{x\in\mathcal X_{\mathrm{test}}}
  \left|\widehat P_M(x)-\widehat P_{\mathrm{ref}}(x)\right|.
 \]
-At these test points, the code evaluates the same shifted midpoint inversion sum directly, rather than interpolating the FFT grid values. The FFT reconstruction is nevertheless the method used by the sampler; the direct evaluation is used only to compare the Fourier inversion error at common test locations. Hence, $\mathcal E_M$ is a maximum over the selected 61 points, not a certified supremum over all $x\in\mathbb R$. In the FA column, both CDFs refer to the distribution conditional on at least one jump; the atom at zero is handled separately by the Bernoulli draw.
+At these test points, the code evaluates the same shifted midpoint inversion sum directly, rather than interpolating the FFT grid values. The FFT reconstruction is nevertheless the method used by the sampler; the direct evaluation is used only to compare the Fourier inversion error at common test locations. Hence, $\mathcal E_M$ is a maximum over the selected 101 points, not a certified supremum over all $x\in\mathbb R$. In the FA column, both CDFs refer to the distribution conditional on at least one jump; the atom at zero is handled separately by the Bernoulli draw.
 
 \begin{table}[htbp]
  \centering
@@ -300,7 +364,7 @@ At these test points, the code evaluates the same shifted midpoint inversion sum
   18 & 262144  & 0.00e+00 & 2.55e-15 & \textbf{5.66e-10} & 0.00e+00 & 3.28e-15\\
   \bottomrule
  \end{tabular}
- \caption{Estimated maximum error of the reconstructed innovation CDF on the 61 test points, for increasing FFT resolutions. The FA column refers to the conditional CDF after separating the atom at zero. Bold entries mark the first near-machine-precision results for the IA specifications and the final FA error.}
+ \caption{Estimated maximum error of the reconstructed innovation CDF on the 101 test points, for increasing FFT resolutions. The FA column refers to the conditional CDF after separating the atom at zero. Bold entries mark the first near-machine-precision results for the IA specifications and the final FA error.}
  \label{tab:cdf_error}
 \end{table}
 
@@ -308,20 +372,29 @@ Figure~\ref{fig:cdf_error} displays the complete error profiles and complements 
 
 For larger values of $N$, the IA errors fluctuate around $10^{-15}$ instead of decreasing monotonically. This is expected once the truncation and discretisation errors become smaller than the numerical effects associated with floating-point arithmetic and the finite-resolution reference. In particular, entries printed as $0.00\mathrm{e}{+00}$ indicate that the difference is rounded to zero at the displayed precision; they do not mean that the numerical CDF is analytically exact.
 
-The FA case, OU-NTS with $\alpha=-1$, displays a distinctly slower but persistent decrease. Its estimated error falls from $4.73\times10^{-1}$ at $N=16$ to $5.66\times10^{-10}$ at $N=262144$, a reduction of almost nine orders of magnitude. This is consistent with the power-law convergence stated in Proposition~6. Since $\omega=2|\alpha|=2$ for this specification, the dashed $N^{-2}$ curve provides a useful reference slope for the expected algebraic behaviour. It should be interpreted as a theoretical guide to the rate, rather than as an exact fit to every numerical point.
+The FA case, OU-NTS with $\alpha=-1$, displays a distinctly
+slower but persistent decrease. Its estimated error falls from
+$4.73\times10^{-1}$ at $N=16$ to $5.66\times10^{-10}$
+at $N=262144$. The theoretical reference rate is $N^{-2}$,
+as stated in Proposition~6 of [1]. In the asymptotic range
+$M=12,\ldots,18$, the observed decay is approximately $N^{-3}$.
+This faster empirical slope is not a theoretically established
+rate. For $M<9$, the results are still in the pre-asymptotic
+regime and should not be used to estimate the asymptotic slope.
 
 The right panel focuses on the IA models and plots the error against $N^{\omega/(\omega+1)}$. This rescaling is natural when $h_N$ is selected according to Section~5.3: the exponential decay bound is then expressed in terms of this power of $N$. The rapid downward movement of all four curves is therefore another visual confirmation of the exponential convergence regime. Taken together, the table and the two panels show the central distinction of Proposition~6: exponential error decay for the IA specifications and algebraic decay for the FA specification.
 
-\begin{figure}[htbp]
+\FloatBarrier
+\begin{figure}[h!]
  \centering
- \includegraphics[width=\linewidth]{Run_ii_cdf_error.png}
- \caption{Estimated CDF reconstruction error for the five model specifications. Left: error versus $N$, with an $N^{-2}$ reference slope for the FA case. Right: IA errors versus the rescaled variable $N^{\omega/(\omega+1)}$.}
+ \includegraphics[width=0.75\linewidth]{Run_ii_cdf_error.png}
+ \caption{Estimated CDF reconstruction error for the five model specifications. Left: error versus $N$, with $N^{-2}$ and $N^{-3}$ reference slopes for the FA case, representing the theoretical rate and an additional empirical reference, respectively. Right: IA errors versus the rescaled variable $N^{\omega/(\omega+1)}$.}
  \label{fig:cdf_error}
 \end{figure}
 
 
 
-\section {Point (iii): Simulation of $X_1$ and comparison of cumulants}
+\section {Point (iii)}
 
 We simulate $X_1$ with $T=1$, $X_0=0$, $N_{\mathrm{sim}}=10^7$
 and $M=16$, considering five model configurations for both
@@ -437,6 +510,918 @@ unchanged parameters.
 
 Overall, the results confirm the accuracy of the implemented
 FGMC procedure for both symmetric and asymmetric configurations.
+
+
+
+
+%=====================================================================
+\section{Point (iv)}
+%=====================================================================
+
+\subsection{Consistency with the forward curve}
+
+Consider the spot price process
+\[
+S_t=F_{0,t}e^{X_t+f_t}, \qquad X_t=Z_t,
+\]
+where $Z_t$ denotes the OU innovation. Since
+$\phi_Z(u,t)=e^{\Psi_Z(u,t)}$, we obtain
+\[
+\mathbb E[S_t]
+=F_{0,t}e^{f_t}\phi_Z(-i,t)
+=F_{0,t}e^{f_t+\Psi_Z(-i,t)}.
+\]
+Thus, choosing
+\[
+\boxed{f_t=-\Psi_Z(-i,t)}
+\]
+ensures $\mathbb E[S_t]=F_{0,t}$, provided the corresponding
+exponential moment exists, as shown in the paper by
+Baviera and Manzoni (p.~11).
+
+This requires $-i$ to belong to the analyticity strip, namely
+$p^+>1$ (Baviera and Manzoni, p.~5). For the parameterisation
+considered here, this condition is equivalent to
+\[
+\frac{1-\alpha}{\kappa}>
+\theta+\frac{\sigma^2}{2}.
+\]
+With $\theta=0$, the left-hand side is respectively
+$0.781$, $2.34$ and $7.81$ for
+$\alpha=0.8$, $0.4$ and $-1$, all larger than
+$\sigma^2/2=0.0202$. Hence the condition is satisfied in all
+considered cases. In the Gaussian case,
+\[
+f_t=-\frac{\sigma^2}{2}
+\frac{1-e^{-2bt}}{2b}.
+\]
+
+\subsection{Martingale property}
+
+The spot price is not, in general, a martingale. Indeed, for
+$s<t$, the OU dynamics imply
+\[
+X_t=e^{-b(t-s)}X_s+Z_{s,t},
+\]
+where $Z_{s,t}$ is independent of $\mathcal F_s$ and distributed
+as $Z_{t-s}$. Therefore,
+\[
+\mathbb E[S_t\mid\mathcal F_s]
+=F_{0,t}\exp\left(
+e^{-b(t-s)}X_s+f_t-f_{t-s}
+\right),
+\]
+which does not generally coincide with $S_s$.
+The mean-reverting factor makes the spot non-martingale.
+By contrast, the forward price
+\[
+F(s,t)=\mathbb E[S_t\mid\mathcal F_s]
+\]
+is a martingale in $s$.
+
+\subsection{European call pricing}
+
+We consider European calls with maturity $T=1$ and log-moneyness
+\[
+\chi=\log(K/F_0)\in\sqrt{T}\,[-0.2,0.2],
+\]
+using 30 equally spaced values. Define
+\[
+Y=\log(S_T/F_0)=Z_T+f_T,
+\qquad
+\phi_Y(u)=
+\exp\left\{\Psi_Z(u,T)-iu\Psi_Z(-i,T)\right\}.
+\]
+
+The Lewis formula follows from Theorem~2.6 in [2, pp.~30--31]
+by setting $\alpha=-1/2$. Since $-1<\alpha<0$, the theorem
+gives $R_{\alpha,C}=1$. Moreover,
+$e^{-\alpha\chi}=e^{\chi/2}$ and
+\[
+(iu+\alpha)(iu+1+\alpha)
+=-\left(u^2+\tfrac14\right).
+\]
+Consequently,
+\begin{equation}\label{eq:lewis}
+\boxed{
+C(K)=F_0\left[
+1-\frac{e^{\chi/2}}{\pi}
+\int_0^\infty
+\operatorname{Re}\left(
+e^{-iu\chi}\phi_Y(u-\tfrac{i}{2})
+\right)
+\frac{du}{u^2+\tfrac14}
+\right].
+}
+\end{equation}
+The formula requires $p^+>1$ and $p^->1/2$.
+
+For infinite-activity processes, the full log-price
+distribution is normalised by the compensator, so that
+$\mathbb E[e^Y]=1$ and the leading term in the Lewis formula
+is equal to one.
+
+For finite-activity processes, the distribution contains an
+atom corresponding to the event of no jumps. Following the
+decomposition in [1, p.~7], let $L=\Lambda(T)$ and denote by
+$Y^C=Z_T^C+f_T$ the log-price conditional on at least one jump.
+Its characteristic function is
+\[
+\phi_{Y^C}(u)=
+e^{-iu\Psi_Z(-i,T)}
+\frac{e^{\Psi_Z(u,T)+L}-1}{e^L-1}.
+\]
+Unlike the full distribution, the conditional distribution
+does not generally satisfy $\mathbb E[e^{Y^C}]=1$.
+Define
+\[
+m_C=\mathbb E[e^{Y^C}]=\phi_{Y^C}(-i).
+\]
+The conditional Lewis price must therefore use $m_C$,
+rather than one, as its leading term:
+\[
+\widetilde C^{\mathrm{cond}}(K)
+=
+m_C-\frac{e^{\chi/2}}{\pi}
+\int_0^\infty
+\operatorname{Re}\left(
+e^{-iu\chi}\phi_{Y^C}(u-\tfrac{i}{2})
+\right)
+\frac{du}{u^2+\tfrac14}.
+\]
+The unconditional price is recovered by adding the no-jump
+contribution:
+\[
+\frac{C(K)}{F_0}
+=e^{-L}(e^{f_T}-e^\chi)^+
++(1-e^{-L})\widetilde C^{\mathrm{cond}}(K).
+\]
+
+For each model configuration, FGMC generates $n=10^7$
+samples of $Z_T$, which are transformed into terminal prices
+\[
+S_T^{(j)}=F_0e^{Z_T^{(j)}+f_T}.
+\]
+The random number generator is initialised with
+\texttt{rng(1)} to ensure reproducibility.
+The same sample is reused for all strikes, and the Monte Carlo
+price is estimated as
+\[
+\widehat C_{\mathrm{MC}}(K)
+=\frac1n\sum_{j=1}^n(S_T^{(j)}-K)^+.
+\]
+
+\subsection{Numerical results}
+
+Let $C_k$ denote the Lewis price, $\widehat C_k$ the Monte Carlo
+estimate and $\widehat s_k$ the sample standard deviation of
+the payoff. We report
+\[
+\begin{aligned}
+\mathrm{MAX}
+&=\max_{1\leq k\leq30}|\widehat C_k-C_k|,
+&\qquad
+\mathrm{RMSE}
+&=\sqrt{\frac1{30}\sum_{k=1}^{30}(\widehat C_k-C_k)^2},
+\\[4pt]
+\mathrm{MAPE}
+&=\frac{100}{30}\sum_{k=1}^{30}
+\frac{|\widehat C_k-C_k|}{C_k},
+&
+\mathrm{SD}
+&=\frac1{30}\sum_{k=1}^{30}\frac{\widehat s_k}{\sqrt n}.
+\end{aligned}
+\]
+We also report the percentage of strikes for which the Lewis
+price lies within the corresponding 95\% Monte Carlo confidence
+intervals:
+\[
+\mathrm{Coverage}
+=\frac{100}{30}\sum_{k=1}^{30}
+\mathbf{1}\left\{
+|\widehat C_k-C_k|
+\leq1.96\frac{\widehat s_k}{\sqrt n}
+\right\}.
+\]
+MAX, RMSE and SD are expressed in basis points
+($1\,\mathrm{bp}=10^{-4}$ for $F_0=1$), while MAPE and
+Coverage are expressed as percentages.
+
+Table~\ref{tab:iv} summarises the results for the six model
+configurations.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Monte Carlo pricing errors for the six model configurations.}
+\label{tab:iv}
+\begin{tabular}{lrrrrr}
+\hline
+Model & MAX [bp] & RMSE [bp] & MAPE [\%] & SD [bp]
+& Coverage [\%]\\
+\hline
+OUNTS ($\alpha=0.8$)  & 0.17 & 0.09 & 0.015 & 0.38 & 100\\
+OUNTS ($\alpha=0.4$)  & 0.82 & 0.51 & 0.046 & 0.38 & 100\\
+OUNTS ($\alpha=-1$)   & 0.20 & 0.14 & 0.026 & 0.38 & 100\\
+NTSOU ($\alpha=0.8$)  & 0.33 & 0.22 & 0.041 & 0.25 & 100\\
+NTSOU ($\alpha=0.4$)  & 0.13 & 0.05 & 0.033 & 0.25 & 100\\
+GAUSS                 & 0.14 & 0.08 & 0.021 & 0.36 & 100\\
+\hline
+\end{tabular}
+\end{table}
+
+The maximum absolute error is below $1$ bp in all cases,
+with MAPE below $0.05\%$. The observed pricing discrepancies
+are of the same order as the Monte Carlo sampling uncertainty.
+For the reported seed, all 30 Lewis prices lie within their
+corresponding 95\% Monte Carlo confidence intervals in every
+configuration. Differences in the error metrics across model
+configurations should not be interpreted as a systematic
+ranking, since they are sensitive to Monte Carlo variability.
+
+The individual Lewis and FGMC prices for all strikes and
+configurations are available in the MATLAB output and saved
+in \texttt{Run\_iv\_results.mat}; they are not reproduced here.
+
+The prices decrease with the strike, as expected for European
+calls. Differences between model configurations become more
+pronounced at higher strikes. For example, at $\chi=0.2$
+($K\simeq1.2214$), OUNTS prices range from approximately
+$0.0141$ to $0.0146$, compared with $0.0042$--$0.0051$
+for NTSOU and approximately $0.0136$ for GAUSS. This
+illustrates the different model-implied values of upper-tail
+payoffs.
+%=====================================================================
+
+
+% Required packages:
+% \usepackage{booktabs}
+% \usepackage{graphicx}
+
+\section{Point (v)}
+
+\paragraph{Geometric average and characteristic function.}
+Let $t_j=j\Delta$, $j=1,\ldots,Q$, with $\Delta=T/Q$,
+and write $S_t=e^{X_t+f_t}$, where $f_t$ ensures
+$\mathbb{E}[S_t]=F_0=1$. The geometric average is
+\[
+G=\left(\prod_{j=1}^Q S_{t_j}\right)^{1/Q}
+=e^{Y_G}.
+\]
+
+The OU process admits the representation
+\[
+X_t=\int_0^t e^{-b(t-s)}\,dL_s.
+\]
+Therefore,
+\[
+\sum_{j=1}^Q X_{t_j}
+=\int_0^T
+\underbrace{\left(
+\sum_{j=1}^Q
+\mathbf{1}_{\{s\leq t_j\}}e^{-b(t_j-s)}
+\right)}_{g(s)}
+\,dL_s.
+\]
+Thus, $\sum_j X_{t_j}=\int_0^T g(s)\,dL_s$ for the
+deterministic kernel
+\[
+g(s)=\sum_{j=1}^Q
+\mathbf{1}_{\{s\leq t_j\}}e^{-b(t_j-s)}.
+\]
+
+For $s\in(t_{m-1},t_m]$, this becomes
+\[
+g(s)=c_m e^{-b(t_m-s)},\qquad
+c_m=\frac{1-e^{-b\Delta(Q-m+1)}}{1-e^{-b\Delta}}.
+\]
+Introducing the independent innovations
+\[
+Z_m=\int_{t_{m-1}}^{t_m}e^{-b(t_m-s)}\,dL_s,
+\]
+we obtain
+\[
+\sum_{j=1}^Q X_{t_j}=\sum_{m=1}^Q c_mZ_m,
+\qquad
+Y_G=\bar f+\frac1Q\sum_{m=1}^Q c_mZ_m,
+\]
+where $\bar f=Q^{-1}\sum_j f_{t_j}$. By independence,
+the characteristic function is
+\[
+\boxed{
+\phi_{Y_G}(u)=
+\exp\left\{
+iu\bar f+
+\sum_{m=1}^Q
+\Psi_Z\left(\frac{c_m}{Q}u,\Delta\right)
+\right\}.
+}
+\]
+
+\paragraph{Geometric Asian price.}
+Let $m_G=\mathbb E[G]=\phi_{Y_G}(-i)$. Since generally
+$m_G\neq1$, we use the Lewis formula in its general-mean form:
+\[
+\boxed{
+C_G(K)=m_G-\frac{e^{\chi/2}}{\pi}
+\int_0^\infty
+\frac{
+\operatorname{Re}\left[
+e^{-iu\chi}\phi_{Y_G}(u-i/2)
+\right]
+}{u^2+1/4}\,du,
+\qquad K=e^\chi.
+}
+\]
+
+In the finite-activity case, the event in which all innovations
+are zero has probability
+\[
+p_0=e^{-Q\lambda_\Delta},
+\]
+and gives $G=e^{\bar f}$. We therefore remove its contribution
+from the characteristic function, apply Lewis conditionally
+on at least one jump, and recover the unconditional price as
+\[
+C_G(K)=p_0(e^{\bar f}-K)^+
++(1-p_0)C_G^{(J)}(K).
+\]
+In the infinite-activity case, this event has probability zero,
+so no correction is needed.
+
+\paragraph{Control variate.}
+We simulate the arithmetic and geometric payoffs on the same
+paths:
+\[
+A=\frac1Q\sum_{j=1}^Q S_{t_j},\qquad
+P_A=(A-K)^+,\qquad P_G=(G-K)^+.
+\]
+Since $C_G(K)$ is known from the Lewis formula, the geometric
+payoff provides a control variate:
+\[
+\widehat C_A^{CV}
+=\frac1N\sum_{i=1}^N
+\left[P_A^{(i)}-\beta(P_G^{(i)}-C_G(K))\right],
+\qquad
+\beta^\star=
+\frac{\operatorname{Cov}(P_A,P_G)}
+{\operatorname{Var}(P_G)}.
+\]
+The coefficient is estimated on an independent pilot sample
+of $10^4$ paths. We also consider the arithmetic average itself
+as a second control variate, exploiting $\mathbb E[A]=1$.
+
+\paragraph{Gaussian OU benchmark.}
+For the Gaussian model,
+\[
+Y_G\sim\mathcal N(\bar f,V),\qquad
+V=\frac{s^2(\Delta)}{Q^2}\sum_{m=1}^Q c_m^2,
+\qquad
+s^2(\Delta)=\sigma^2\frac{1-e^{-2b\Delta}}{2b}.
+\]
+The geometric call also admits the closed-form Kemna--Vorst
+price, which provides an additional benchmark for the Lewis
+implementation.
+
+\subsection{Numerical results}
+
+We use $T=2$, $Q=24$, $N_{\mathrm{sim}}=10^6$ paths and
+strikes $K=e^{0.2\sqrt T},1,e^{-0.2\sqrt T}$, corresponding
+to OTM, ATM and ITM options. Prices are expressed as
+percentages of $F_0$ and standard errors in basis points.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Arithmetic Asian prices and geometric control-variate
+performance.}
+\begin{tabular}{llrrrrr}
+\toprule
+Model & Type & $C_A$ & SE$_A$ & $C_A^{CV}$ & SE$_{CV}$ & VRF \\
+\midrule
+OUNTS, $\alpha=0.8$ & OTM & 0.256 & 0.24 & 0.255 & 0.034 & 52.0 \\
+& ATM & 5.657 & 0.96 & 5.653 & 0.046 & 435.9 \\
+& ITM & 24.768 & 1.44 & 24.764 & 0.059 & 598.6 \\
+\midrule
+OUNTS, $\alpha=0.4$ & OTM & 0.266 & 0.24 & 0.264 & 0.030 & 63.2 \\
+& ATM & 5.629 & 0.96 & 5.629 & 0.044 & 474.4 \\
+& ITM & 24.770 & 1.44 & 24.769 & 0.058 & 618.7 \\
+\midrule
+OUNTS, $\alpha=-1$ & OTM & 0.267 & 0.24 & 0.266 & 0.029 & 65.7 \\
+& ATM & 5.609 & 0.96 & 5.613 & 0.043 & 492.8 \\
+& ITM & 24.769 & 1.44 & 24.773 & 0.057 & 625.7 \\
+\midrule
+NTSOU, $\alpha=0.8$ & OTM & 0.075 & 0.15 & 0.075 & 0.024 & 37.4 \\
+& ATM & 3.570 & 0.64 & 3.563 & 0.033 & 383.6 \\
+& ITM & 24.671 & 0.96 & 24.664 & 0.042 & 523.6 \\
+\midrule
+NTSOU, $\alpha=0.4$ & OTM & 0.076 & 0.13 & 0.077 & 0.019 & 47.1 \\
+& ATM & 3.427 & 0.65 & 3.429 & 0.029 & 503.3 \\
+& ITM & 24.670 & 0.95 & 24.667 & 0.040 & 561.2 \\
+\midrule
+GAUSS & OTM & 0.179 & 0.16 & 0.177 & 0.019 & 75.1 \\
+& ATM & 5.755 & 0.93 & 5.753 & 0.034 & 763.9 \\
+& ITM & 24.743 & 1.43 & 24.739 & 0.044 & 1055.0 \\
+\bottomrule
+\end{tabular}
+\label{tab:asian_prices}
+\end{table}
+
+The geometric control variate is highly effective: the
+correlation between the two payoffs ranges from $0.990$ to
+approximately $1$, resulting in variance reduction factors
+between $37.4$ and $1055$. By comparison, the arithmetic-average
+control variate is much less effective for OTM options
+($\mathrm{VRF}(A)=1.1$--$1.2$), although it performs well
+for ITM options ($\mathrm{VRF}(A)=197.5$--$359.3$).
+
+The Gaussian benchmark also highlights differences across
+models. For OTM options, the Gaussian price is $0.179\%$,
+compared with $0.256\%$--$0.267\%$ for OUNTS and
+$0.075\%$--$0.076\%$ for NTSOU. For ATM options, the
+corresponding prices are $5.755\%$, $5.609\%$--$5.657\%$
+and $3.427\%$--$3.570\%$. ITM prices are much closer,
+ranging from approximately $24.67\%$ to $24.77\%$.
+
+\paragraph{Validation.}
+We compare the Lewis price of the geometric Asian with its
+Monte Carlo estimate using
+\[
+z_G=\frac{\overline{P_G}-C_G(K)}
+{s(P_G)/\sqrt{N_{\mathrm{sim}}}}.
+\]
+We also test the martingale condition $\mathbb E[A]=1$ through
+\[
+z_A=\frac{\overline A-1}{s(A)/\sqrt{N_{\mathrm{sim}}}}.
+\]
+The following table summarizes both checks.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Validation tests. The column $|z_G|_{\max}$ reports
+the largest absolute Lewis--Monte Carlo standardized difference
+across the three strikes.}
+\begin{tabular}{lrrr}
+\toprule
+Model & $|z_G|_{\max}$ & $z_A$ & $p_A$ \\
+\midrule
+OUNTS, $\alpha=0.8$ & 0.39 & 0.410 & 0.6818 \\
+OUNTS, $\alpha=0.4$ & 0.75 & 0.018 & 0.9859 \\
+OUNTS, $\alpha=-1$  & 0.46 & -0.159 & 0.8738 \\
+NTSOU, $\alpha=0.8$ & 1.11 & 0.813 & 0.4162 \\
+NTSOU, $\alpha=0.4$ & 0.68 & 0.393 & 0.6946 \\
+GAUSS              & 1.07 & 0.369 & 0.7125 \\
+\bottomrule
+\end{tabular}
+\label{tab:asian_validation}
+\end{table}
+
+All standardized differences are small, with
+$|z_G|\leq1.11$, and all martingale-test $p$-values exceed
+$0.05$. The Lewis prices are therefore consistent with the
+Monte Carlo estimates, while the test provides no evidence
+against $\mathbb E[A]=1$. The geometric payoff is a meaningful
+check of temporal dependence, since it depends on the
+entire monitored path rather than only on the terminal
+marginal distribution.
+
+
+
+\section{Point (vi)}
+
+We consider daily-monitored up-and-out calls with maturity $T=1$,
+strike $K=1$ and barriers $H\in\{1.25,1.5\}$. We use
+$Q=252$ monitoring dates and $N_{\mathrm{sim}}=2\cdot 10^5$
+Monte Carlo paths, with $F_{0,t}=1$.
+
+The payoff is
+\[
+\Pi_{\mathrm{UO}}(H)
+=
+(S_T-K)^+
+\mathbf{1}_{\{\max_{j=1,\ldots,Q}S_{t_j}<H\}},
+\qquad t_j=\frac{jT}{Q}.
+\]
+
+\paragraph{Fourier grid selection and proposed correction.}
+
+We first investigate whether the parameter selection suggested in
+Section~5.3 of \cite{BavieraManzoni} remains appropriate for the
+daily simulation step $\Delta t=1/252$.
+
+For infinite-activity (IA) processes, the paper suggests
+\[
+h_{\mathrm{paper}}
+=
+\max\left\{
+\left(\frac{2\pi |a_+|}{\ell N^\omega}\right)^{1/(\omega+1)},
+\,0.01
+\right\},
+\]
+whereas for finite-activity (FA) processes it recommends the fixed
+choice $h_{\mathrm{paper}}=0.01$.
+
+For short time steps, the innovation distribution becomes
+increasingly concentrated around zero. In particular, when the
+second moment is finite, its variance is of order $\Delta t$.
+The Fourier grid must therefore cover the relevant tail region
+while retaining sufficient spatial resolution around the origin.
+
+The spatial grid has half-width
+\[
+B=\frac{\pi}{h},
+\]
+whereas the exponential tails are characterised by the scales
+\[
+L_+=\frac{1}{p^+},
+\qquad
+L_-=\frac{1}{p^-}.
+\]
+A suitable reconstruction thus requires $B$ to be sufficiently
+large relative to both tail scales.
+
+To account explicitly for this requirement, we introduce a
+tail-based constraint. Given a tolerance
+$\varepsilon_{\mathrm{tail}}$, we set
+\[
+B_{\mathrm{tail}}
+=
+\frac{\log(1/\varepsilon_{\mathrm{tail}})}
+{f_a\min(p^+,p^-)},
+\]
+which yields
+\[
+h_{\mathrm{tail}}
+=
+\frac{\pi f_a\min(p^+,p^-)}
+{\log(1/\varepsilon_{\mathrm{tail}})}.
+\]
+We use $f_a=0.9$ and
+$\varepsilon_{\mathrm{tail}}=10^{-12}$.
+
+The modified selection rule is
+\[
+h=
+\begin{cases}
+\min\{h_{\mathrm{paper}},h_{\mathrm{tail}}\},
+    & \text{IA},\\[1mm]
+h_{\mathrm{tail}}, & \text{FA}.
+\end{cases}
+\]
+This correction explicitly controls the spatial domain covered
+by the FFT grid. It is an additional practical criterion rather
+than a replacement for the error analysis in the paper.
+We also monitor the probability mass outside the reconstructed
+domain through
+\[
+\max\left\{
+\widehat F(x_b),\,1-\widehat F(x_e)
+\right\},
+\]
+which should remain sufficiently small.
+
+\paragraph{European call validation.}
+
+We validate the daily simulation scheme by comparing the Monte
+Carlo European call price with the Lewis benchmark. We report
+the standardised pricing error
+\[
+z=
+\frac{\widehat C_{\mathrm{MC}}-C_{\mathrm{Lewis}}}
+{\widehat{\mathrm{SE}}_{\mathrm{MC}}}.
+\]
+Values satisfying approximately $|z|\leq 1.96$ are compatible
+with the benchmark at the 95\% level.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{lrr}
+\toprule
+Model & $z_{\mathrm{paper}}$ & $z_{\mathrm{halfwidth}}$\\
+\midrule
+OU-NTS, $\alpha=0.8$  &  1.18 &  0.84\\
+OU-NTS, $\alpha=0.4$  & -1.29 & -1.28\\
+OU-NTS, $\alpha=-1$   &  0.67 & -0.90\\
+NTS-OU, $\alpha=0.8$  & -1.34 &  0.32\\
+NTS-OU, $\alpha=0.4$  & \textbf{-21.42} & 0.15\\
+Gaussian OU            &  1.26 & --\\
+\bottomrule
+\end{tabular}
+\caption{Standardised European call pricing errors under daily
+simulation.}
+\label{tab:vi_european_validation}
+\end{table}
+
+The original rule gives satisfactory results in most cases.
+However, NTS-OU with $\alpha=0.4$ exhibits a substantial
+discrepancy: the standardised error decreases from $-21.42$
+to $0.15$ when the half-width correction is applied. This
+shows that the original parameter selection is not equally
+reliable for all specifications at the daily frequency.
+
+\paragraph{Discussion of the grid selection.}
+
+Two cases illustrate the effect of the proposed correction.
+
+For NTS-OU with $\alpha=0.4$, the original rule gives
+\[
+h_{\mathrm{paper}}=2.9742,\qquad
+B_{\mathrm{paper}}=1.06,\qquad
+\frac{B_{\mathrm{paper}}}{L_+}\simeq 11.4.
+\]
+The corrected rule instead gives
+\[
+h_{\mathrm{tail}}=1.1022,\qquad
+B_{\mathrm{tail}}\simeq 2.85,\qquad
+\frac{B_{\mathrm{tail}}}{L_+}\simeq 30.7.
+\]
+The original grid covers a relatively narrow domain compared
+with the exponential tail scale. Enlarging the domain
+substantially improves the European pricing accuracy.
+
+A different situation occurs for OU-NTS with $\alpha=-1$.
+The fixed choice $h=0.01$ yields
+\[
+B_{\mathrm{paper}}=314.16,
+\]
+which is considerably wider than required by the tail scale.
+The corrected rule gives
+\[
+h_{\mathrm{tail}}=2.0124,\qquad
+B_{\mathrm{tail}}\simeq 1.56,\qquad
+\frac{B_{\mathrm{tail}}}{L_+}\simeq 30.7.
+\]
+At fixed $N$, an excessively small Fourier step also produces
+a coarser spatial grid, since
+\[
+\Delta x=\frac{2\pi}{Nh}.
+\]
+Thus, a wider computational domain does not necessarily
+improve the reconstruction: domain width and spatial resolution
+must be considered jointly. In this case, however, both
+parameter choices lead to European prices compatible with
+the Lewis benchmark.
+
+\paragraph{Barrier prices.}
+
+We now compare the up-and-out call prices across the different
+processes. For non-Gaussian specifications we report the results
+obtained with the corrected half-width rule.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrrr}
+\toprule
+Model & $\alpha$ &
+$C_{\mathrm{UO}}(1.25)$ & KO (\%) &
+$C_{\mathrm{UO}}(1.5)$ & KO (\%)\\
+\midrule
+OU-NTS &  0.8 & 2.538 & 17.1 & 5.841 & 2.4\\
+OU-NTS &  0.4 & 2.679 & 15.5 & 5.751 & 2.4\\
+OU-NTS & -1.0 & 2.778 & 14.5 & 5.742 & 2.3\\
+NTS-OU &  0.8 & 3.043 &  4.7 & 4.070 & 0.6\\
+NTS-OU &  0.4 & 2.670 &  4.9 & 3.800 & 0.7\\
+Gaussian OU & -- & 2.278 & 20.8 & 6.169 & 2.2\\
+\bottomrule
+\end{tabular}
+\caption{Daily-monitored up-and-out call prices and estimated
+knock-out probabilities. Prices are expressed as percentages.}
+\label{tab:vi_barrier_prices}
+\end{table}
+
+As expected, increasing the barrier increases the option price
+and reduces the probability of knock-out. For $H=1.25$, the
+estimated knock-out probability is $20.8\%$ for the Gaussian OU,
+between $14.5\%$ and $17.1\%$ for the OU-NTS specifications,
+and only around $4.7\%-4.9\%$ for the NTS-OU specifications.
+
+These differences reflect the distinct innovation distributions
+and path dynamics of the considered processes. In particular,
+OU-NTS and NTS-OU are based on different constructions of the
+Lévy-driven OU process, resulting in different innovation laws
+and dependence structures across monitoring dates. Moreover,
+the barrier price depends not only on the probability of
+knock-out, but also on the terminal payoff conditional on
+survival. The substantially lower European call prices of the
+NTS-OU specifications, compared with the Gaussian OU, also
+contribute to their lower barrier prices.
+
+Finally, all computed prices satisfy the consistency condition
+\[
+C_{\mathrm{UO}}(1.25)
+\leq C_{\mathrm{UO}}(1.5)
+\leq C_{\mathrm{European}}.
+\]
+We remark that the barrier is monitored at discrete daily
+dates; crossings occurring between consecutive monitoring
+dates are therefore not detected.
+
+
+\section{Point (vii)}
+
+As an alternative to FGMC, we implemented the exact decomposition
+(ED) algorithm proposed by Sabino (2023) for the symmetric OU-NTS
+process. The method provides an exact distributional representation
+of the innovation as a normal variance mixture, avoiding the
+Fourier-grid approximation used by FGMC.
+
+The algorithm applies to the symmetric specification
+$\theta=0$ and $0<\alpha<1$. We therefore consider
+$\alpha\in\{0.8,0.6,0.4,0.2\}$.
+
+\paragraph{Theoretical decomposition.}
+
+Let $Z_{\Delta t}$ denote the OU-NTS innovation over an interval
+of length $\Delta t$. Sabino's result yields
+\begin{equation}
+    Z_{\Delta t}
+    \overset{d}{=}
+    \sigma\sqrt{M_1+M_2}\,G,
+    \qquad G\sim\mathcal{N}(0,1),
+    \label{eq:ed_normal_mixture}
+\end{equation}
+where $G$, $M_1$ and $M_2$ are mutually independent.
+
+Defining
+\begin{equation}
+    \omega=e^{-2b\Delta t},
+    \qquad
+    \beta=\frac{1-\alpha}{\kappa},
+    \qquad
+    c=\frac{\beta^{1-\alpha}}{\Gamma(1-\alpha)},
+\end{equation}
+the first component follows a tempered stable distribution:
+\begin{equation}
+    M_1\sim TS\left(
+    \alpha,\frac{\beta}{\omega},
+    \frac{c(1-\omega^\alpha)}{2\alpha b}
+    \right).
+\end{equation}
+
+The second component is compound Poisson:
+\begin{equation}
+    M_2=\sum_{k=1}^{P_\omega}J_k,
+    \qquad
+    P_\omega\sim\operatorname{Poisson}(\Lambda_\omega),
+\end{equation}
+with
+\begin{equation}
+    \Lambda_\omega=
+    \frac{\beta D}{2b\alpha^2\omega^\alpha},
+    \qquad
+    D=1-\omega^\alpha+\omega^\alpha\log(\omega^\alpha).
+\end{equation}
+The jump sizes are generated through a Gamma mixture. In
+particular,
+\begin{equation}
+    f_V(v)=
+    \frac{\alpha\omega^\alpha}{D}
+    \frac{v^\alpha-1}{v},
+    \qquad 1\leq v\leq\frac{1}{\omega},
+\end{equation}
+and, conditionally on $V=v$,
+\begin{equation}
+    J\mid V=v\sim
+    \operatorname{Gamma}(1-\alpha,\text{rate}=\beta v).
+\end{equation}
+
+Thus, the innovation is obtained by combining a tempered stable
+component with a random sum of Gamma-distributed jumps, and then
+applying the Gaussian mixture in \eqref{eq:ed_normal_mixture}.
+
+\paragraph{Sampling procedure.}
+
+The function \texttt{fg\_sample\_ed\_ounts} implements this
+representation through the following steps:
+
+\begin{enumerate}
+    \item The parameters $\omega$ and $\beta$ are computed, and
+    the model restrictions $\theta=0$ and $0<\alpha<1$ are checked.
+
+    \item The tempered stable component $M_1$ is generated using
+    \texttt{fg\_rand\_ets}. The implementation relies on the
+    representation
+    \begin{equation}
+        M_1=\kappa_0^{1/\alpha}ETS(\alpha,\lambda),
+    \end{equation}
+    where
+    \begin{equation}
+        \kappa_0=
+        \frac{\beta^{1-\alpha}(1-\omega^\alpha)}
+        {2\alpha^2b},
+        \qquad
+        \lambda=\frac{\beta}{\omega}\kappa_0^{1/\alpha},
+    \end{equation}
+    and $ETS$ denotes an exponentially tilted stable random
+    variable.
+
+    \item The number of jumps is simulated from a Poisson
+    distribution. For each jump, $V$ is sampled by inversion of
+    its cumulative distribution function, using safeguarded
+    Newton iterations with bisection fallback. Conditional Gamma
+    jump sizes are then generated and summed for each simulated
+    path.
+
+    \item Finally, independent standard Gaussian variables are
+    generated and the innovations are obtained from
+    \begin{equation}
+        Z_{\Delta t}^{(i)}
+        =\sigma\sqrt{M_{1,i}+M_{2,i}}\,G_i.
+    \end{equation}
+\end{enumerate}
+
+The distributional decomposition and the laws of its components
+follow from Sabino (2023), whereas the specific sampling routines
+and the numerical inversion procedure are implementation choices.
+
+\paragraph{Comparison with FGMC.}
+
+We compare the two methods using $N=10^7$ simulated innovations,
+with $T=1$, $K=1$ and $M=16$ for FGMC. The comparison considers
+the second and fourth cumulants, the at-the-money call price
+relative to the Lewis benchmark, and computational time.
+
+Table~\ref{tab:ed_fgmc} reports the average times over two
+executions. Cumulants are multiplied by $10^3$, while pricing
+errors and Monte Carlo standard errors are expressed in basis
+points (bp). The exact cumulants are $c_2=32.800\cdot10^{-3}$
+and $c_4=0.8391\cdot10^{-3}$.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{FGMC versus exact decomposition. Times are averages
+over two executions.}
+\label{tab:ed_fgmc}
+\begin{tabular}{c|c|cc|cc|cc}
+\hline
+$\alpha$ & Method
+& $10^3c_2$ & $10^3c_4$
+& Error (bp) & SE (bp)
+& Time (s) & ED/FGMC\\
+\hline
+0.8 & FGMC & 32.821 & 0.8423 &  0.36 & 0.39 & 1.65 & --\\
+    & ED   & 32.820 & 0.8390 &  0.21 & 0.39 & 8.88 & 5.4\\
+\hline
+0.6 & FGMC & 32.831 & 0.8401 &  0.01 & 0.39 & 1.38 & --\\
+    & ED   & 32.826 & 0.8364 & -0.15 & 0.39 & 16.46 & 12.0\\
+\hline
+0.4 & FGMC & 32.773 & 0.8398 & -0.47 & 0.39 & 1.38 & --\\
+    & ED   & 32.800 & 0.8426 &  0.17 & 0.39 & 29.01 & 21.0\\
+\hline
+0.2 & FGMC & 32.796 & 0.8375 &  0.00 & 0.39 & 1.52 & --\\
+    & ED   & 32.800 & 0.8359 & -0.01 & 0.39 & 47.48 & 31.2\\
+\hline
+\end{tabular}
+\end{table}
+
+Both methods produce cumulants close to their exact values and
+prices consistent with the Lewis benchmark. The largest absolute
+pricing errors are $0.47$ bp for FGMC and $0.21$ bp for ED,
+both comparable to the Monte Carlo standard error of $0.39$ bp.
+The deterministic relative bias of the FGMC sampler is also
+small: it decreases from $7.9\cdot10^{-4}$ to $3.7\cdot10^{-6}$
+for the second cumulant as $\alpha$ decreases from $0.8$ to
+$0.2$.
+
+The main difference is computational efficiency. FGMC takes
+approximately $1.4$--$1.7$ seconds, while ED requires between
+$8.9$ and $47.5$ seconds. The ED/FGMC time ratio consequently
+increases from $5.4$ to $31.2$ as $\alpha$ decreases. This
+indicates that, for the tested parameter values, the exact
+decomposition does not provide a measurable improvement in
+pricing accuracy, while it entails a substantially higher
+computational cost.
+
+Overall, ED provides an independent exact simulation scheme
+for the symmetric OU-NTS innovation, whereas FGMC achieves
+comparable numerical accuracy with considerably lower
+computational effort. The reported timings are specific to
+the implementation and hardware used.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
